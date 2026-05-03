@@ -1,0 +1,53 @@
+# Smart Complaint System — Render Blueprint
+# This file enables one-click deployment on Render.com
+# Documentation: https://render.com/docs/blueprint-spec
+
+services:
+  # Backend API Service
+  - type: web
+    name: smart-complaint-backend
+    env: node
+    region: oregon  # Change to your preferred region
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGO_URI
+        fromDatabase:
+          name: smart-complaint-mongodb
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+        previewValue: "change-this-secret-in-production"
+    # Auto-deploy on git push to main branch
+
+  # MongoDB Database (using Render's MongoDB add-on)
+  - type: mongodb
+    name: smart-complaint-mongodb
+    plan: free
+    region: oregon
+
+# Static site for frontend (alternative: deploy to Vercel instead)
+# If you want to deploy frontend on Render too, uncomment below:
+#
+#  - type: web
+#    name: smart-complaint-frontend
+#    env: static
+#    region: oregon
+#    plan: free
+#    rootDir: client
+#    buildCommand: npm install && npm run build
+#    staticPublishPath: build
+#    envVars:
+#      - key: REACT_APP_API_URL
+#        value: https://smart-complaint-backend.onrender.com/api
+#    routes:
+#      - type: rewrite
+#        from: "/*"
+#        to: "/index.html"
